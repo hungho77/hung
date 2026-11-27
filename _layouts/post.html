@@ -17,7 +17,17 @@ layout: default
       <span><i aria-hidden="true"></i> {{ page.paper_year }} · {{ page.learning_stage }}</span>
     </div>
   </header>
-  {% include article-visual.html %}
+  {% if page.visual_image %}
+    <figure class="post-figure">
+      <picture>
+        <source media="(max-width: 640px)" srcset="{{ page.visual_image_mobile | relative_url }}" width="400" height="745">
+        <img src="{{ page.visual_image | relative_url }}" alt="{{ page.visual_alt | escape }}" width="1040" height="495" decoding="async">
+      </picture>
+      <figcaption>{{ page.visual_caption | escape }}</figcaption>
+    </figure>
+  {% else %}
+    {% include article-visual.html %}
+  {% endif %}
   <div class="post-reading-layout">
     <aside class="post-map" aria-label="{% if post_is_vi %}Mục lục bài viết{% else %}Article map{% endif %}">
       <div class="post-map-inner">

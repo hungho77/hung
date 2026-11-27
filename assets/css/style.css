@@ -343,6 +343,9 @@ html[lang="vi"] .hero h1 {
 .post-map a.is-active::before { color: var(--sky-300); }
 .post-map-track { height: 3px; margin-top: 16px; overflow: hidden; border-radius: 10px; background: rgba(98,165,255,.13); }
 .post-map-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue-500), var(--sky-300)); transition: width .08s linear; }
+.post-figure { max-width: 1040px; margin: 0 auto 48px; }
+.post-figure img { width: 100%; height: auto; }
+.post-figure figcaption { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .post-content { min-width: 0; max-width: 720px; color: #d7e4f2; font-size: 18px; line-height: 1.82; counter-reset: article-section; }
 .post-content > :first-child { margin-top: 0; }
 .post-content h2 { position: relative; margin: 76px 0 25px; padding: 28px 0 0; border-top: 1px solid rgba(98,165,255,.2); color: var(--white); font-size: 30px; letter-spacing: -.04em; counter-increment: article-section; scroll-margin-top: 28px; }
