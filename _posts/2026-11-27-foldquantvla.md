@@ -9,6 +9,7 @@ tags: [VLA, Quantization, TensorRT, Jetson]
 learning_order: 12
 paper_year: 2026
 learning_stage: Edge deployment
+foldquant_media: true
 visual_image: /assets/figures/foldquantvla-method.svg
 visual_image_mobile: /assets/figures/foldquantvla-method-mobile.svg
 visual_alt: "FoldQuantVLA fits a shared activation transform offline, folds its inverse into each consuming weight, and applies the transform in a fused runtime prologue before integer matrix multiplication."
@@ -16,6 +17,8 @@ visual_caption: "The FoldQuantVLA pipeline. The language backbone and action exp
 ---
 
 On Jetson AGX Orin, our GR00T N1.7 TensorRT engine took **146 ms** from observation to action. Quantizing the targeted projections to W4A4 brought that down to **119 ms**. Keeping the language attention-output and feed-forward down projections at W8A8 brought latency to **120 ms**, and observed task success on our robots rose from **64/80 to 74/80** compared with uniform W4A4. The extra millisecond bought back ten successful trials in this evaluation. [FoldQuantVLA preprint, Sections VI and VIII](https://arxiv.org/html/2609.24433)
+
+{% include foldquant-video.html clip="overview" %}
 
 ## Where four bits go
 
@@ -36,6 +39,8 @@ W_fold z = W x
 Channel scaling moves some of the activation range into the weights. A block Hadamard rotation mixes the scaled channels. The identity above lets us choose these coordinates for quantization while preserving the original projection in exact arithmetic. Once we round the weights and activations, the outputs can differ.
 
 The folding decision belongs at the **activation site**. If Q, K, and V read the same activation, each projection must absorb the inverse of the transform applied to that input. If the runtime applies a different transform from the one folded into the weights, the two transforms fail to cancel even before rounding. GPTQ also needs calibration samples in the same coordinates that the kernel will see. [Consistent folding, Section III](https://arxiv.org/html/2609.24433#S3)
+
+{% include foldquant-fold.html %}
 
 ## What runs offline and on the GPU
 
@@ -59,6 +64,23 @@ Across three GR00T checkpoints and π₀.₅ at batch 1, native W4A4 gave **1.20
 | W4A4 with `o_proj` and `down_proj` at W8A8 | 120 ms | 74/80 (92.5%) |
 
 The physical evaluation covered three SO-101 tasks and one single-arm ALOHA task, with 20 trials per task and configuration. The cost of selective INT8 depends on the checkpoint. On π₀.₅ it added **31 ms** on Orin, compared with **1 ms** for N1.7. [Figure 4 and Tables V–VI](https://arxiv.org/html/2609.24433)
+
+{% include foldquant-results.html %}
+
+## Real-robot rollouts
+
+These SO-101 clips show Scene 5 of the blue-on-red block task with two GR00T N1.7 configurations on Jetson AGX Orin. Each clip shows one selected episode at 4× playback speed. The table above reports success across all four tasks.
+
+<div class="fq-video-pair">
+  {% include foldquant-video.html clip="uniform" %}
+  {% include foldquant-video.html clip="selective" %}
+</div>
+
+The ALOHA clip shows the single-arm task of putting a banana in a pot and closing the lid, using the selective INT8 configuration.
+
+{% include foldquant-video.html clip="aloha" %}
+
+[Full rollout gallery and configurations](https://review-artifact-27f4.github.io/foldquantvla/#robot-demos)
 
 ## What I would measure first
 

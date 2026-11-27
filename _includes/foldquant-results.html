@@ -1,0 +1,32 @@
+{% assign vi = false %}
+{% if page.lang == 'vi' %}{% assign vi = true %}{% endif %}
+<figure class="fq-media fq-results">
+  <div class="fq-chart">
+    <div class="fq-chart-head">
+      <h3>GR00T N1.7 · Jetson AGX Orin</h3>
+      <span>{% if vi %}Batch 1 · 80 lượt robot mỗi cấu hình{% else %}Batch 1 · 80 robot trials per configuration{% endif %}</span>
+    </div>
+    <div class="fq-chart-metrics">
+      <span>{% if vi %}Cấu hình{% else %}Engine{% endif %}</span>
+      <span>{% if vi %}Độ trễ ↓{% else %}Latency ↓{% endif %}</span>
+      <span>{% if vi %}Thành công ↑{% else %}Success ↑{% endif %}</span>
+    </div>
+    {% assign rows = 'TRT BF16|146|90.0,W8A8|127|87.5,W4A4|119|80.0,W4A4 + o/d INT8|120|92.5' | split: ',' %}
+    {% for row in rows %}
+      {% assign value = row | split: '|' %}
+      {% assign width = value[1] | times: 100.0 | divided_by: 160 %}
+      <div class="fq-chart-row{% if forloop.last %} fq-chart-highlight{% endif %}">
+        <strong>{{ value[0] }}</strong>
+        <div class="fq-metric">
+          <span>{{ value[1] }} ms</span>
+          <div class="fq-track" aria-hidden="true"><i class="fq-bar fq-latency" style="--bar:{{ width }}%"></i></div>
+        </div>
+        <div class="fq-metric">
+          <span>{% if vi %}{{ value[2] | replace: '.', ',' }}{% else %}{{ value[2] }}{% endif %}%</span>
+          <div class="fq-track" aria-hidden="true"><i class="fq-bar fq-success" style="--bar:{{ value[2] }}%"></i></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <figcaption>{% if vi %}Thang độ trễ 0–160 ms. Thang tỷ lệ thành công 0–100%. Số đo tổng hợp từ Hình 4 và Bảng V–VI trong paper.{% else %}Latency scale 0–160 ms. Success scale 0–100%. Measurements from Figure 4 and Tables V–VI of the paper.{% endif %}</figcaption>
+</figure>

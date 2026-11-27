@@ -1,0 +1,32 @@
+{% assign project = 'https://review-artifact-27f4.github.io/foldquantvla/' %}
+{% assign vi = false %}
+{% if page.lang == 'vi' %}{% assign vi = true %}{% endif %}
+{% case include.clip %}
+  {% when 'overview' %}
+    {% assign source = 'media/overview.mp4?v=fcfda900d7' %}
+    {% if vi %}{% assign label = 'Tổng quan FoldQuantVLA' %}{% assign caption = 'Video tổng quan · Phương pháp, kết quả và demo robot (2:49, không lời)' %}
+    {% else %}{% assign label = 'FoldQuantVLA overview' %}{% assign caption = 'Overview · Method, benchmarks, and robot demos (2:49, no narration)' %}{% endif %}
+  {% when 'uniform' %}
+    {% assign source = 'media/real-robot/so101-blue-on-red/scene-5/foldquant-w4a4.mp4' %}
+    {% assign label = 'SO-101 · W4A4' %}
+    {% if vi %}{% assign caption = 'W4A4 · Lượt minh họa không thành công' %}
+    {% else %}{% assign caption = 'W4A4 · Selected unsuccessful trial' %}{% endif %}
+  {% when 'selective' %}
+    {% assign source = 'media/real-robot/so101-blue-on-red/scene-5/foldquant-w4a4-od-int8.mp4' %}
+    {% assign label = 'SO-101 · W4A4 + o/d INT8' %}
+    {% if vi %}{% assign caption = 'W4A4 + o/d INT8 · Lượt minh họa thành công' %}
+    {% else %}{% assign caption = 'W4A4 + o/d INT8 · Selected successful trial' %}{% endif %}
+  {% when 'aloha' %}
+    {% assign source = 'media/real-robot/aloha-banana/scene-1/foldquant-w4a4-od-int8.mp4' %}
+    {% assign label = 'ALOHA · W4A4 + o/d INT8' %}
+    {% if vi %}{% assign caption = 'ALOHA · W4A4 + o/d INT8 · Cảnh 1, phát nhanh 4×' %}
+    {% else %}{% assign caption = 'ALOHA · W4A4 + o/d INT8 · Scene 1, 4× playback' %}{% endif %}
+{% endcase %}
+{% assign poster = include.clip | prepend: '/assets/figures/foldquantvla/' | append: '.webp' %}
+<figure class="fq-media fq-video{% if include.clip == 'overview' %} fq-overview{% endif %}">
+  <video controls playsinline preload="none" poster="{{ poster | relative_url }}" aria-label="{{ label | escape }}">
+    <source src="{{ source | prepend: project }}" type="video/mp4">
+    <a href="{{ source | prepend: project }}">{{ label }}</a>
+  </video>
+  <figcaption>{{ caption }}</figcaption>
+</figure>

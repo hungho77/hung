@@ -1,0 +1,26 @@
+{% assign vi = false %}
+{% if page.lang == 'vi' %}{% assign vi = true %}{% endif %}
+<figure class="fq-media fq-fold">
+  <fieldset>
+    <legend>{% if vi %}Một projection qua ba bước{% else %}One projection in three steps{% endif %}</legend>
+    <input type="radio" name="fq-step" id="fq-input" checked>
+    <input type="radio" name="fq-step" id="fq-scale">
+    <input type="radio" name="fq-step" id="fq-rotate">
+    <div class="fq-steps">
+      <label for="fq-input">{% if vi %}Gốc{% else %}Original{% endif %}</label>
+      <label for="fq-scale">Scale</label>
+      <label for="fq-rotate">Hadamard</label>
+    </div>
+    <div class="fq-fold-bars" aria-hidden="true">
+      <span>x₁</span><div class="fq-track"><i class="fq-bar fq-channel-one"></i></div>
+      <span>x₂</span><div class="fq-track"><i class="fq-bar fq-channel-two"></i></div>
+    </div>
+    <div class="fq-fold-values">
+      <div class="fq-formula fq-formula-input"><code>x = [8, 2]</code><code>W = [2, 1]</code></div>
+      <div class="fq-formula fq-formula-scale"><code>x′ = [4, 2]</code><code>W′ = [4, 1]</code></div>
+      <div class="fq-formula fq-formula-rotate"><code>z = [3√2, √2]</code><code>W<sub>fold</sub> = [5/√2, 3/√2]</code></div>
+      <strong>y = 18</strong>
+    </div>
+  </fieldset>
+  <figcaption>{% if vi %}Ví dụ hai channel. Scale giảm giá trị 8 xuống 4 và nhân đôi weight tương ứng. Sau phép xoay Hadamard chuẩn hóa, tích vô hướng vẫn bằng 18 trước khi làm tròn.{% else %}Two-channel example. Scaling halves the input value 8 and doubles the corresponding weight. After the normalized Hadamard rotation, the dot product still equals 18 before rounding.{% endif %}</figcaption>
+</figure>

@@ -9,6 +9,7 @@ tags: [VLA, Quantization, TensorRT, Jetson]
 learning_order: 12
 paper_year: 2026
 learning_stage: Triển khai trên thiết bị biên
+foldquant_media: true
 visual_image: /assets/figures/foldquantvla-method.svg
 visual_image_mobile: /assets/figures/foldquantvla-method-mobile.svg
 visual_alt: "FoldQuantVLA xác định phép biến đổi chung lúc calibration, gộp nghịch đảo vào weight và áp dụng phép biến đổi trong prologue trước phép nhân ma trận số nguyên."
@@ -16,6 +17,8 @@ visual_caption: "Luồng xử lý của FoldQuantVLA. Các projection được c
 ---
 
 Trên Jetson AGX Orin, engine TensorRT của GR00T N1.7 mất **146 ms** từ quan sát đến hành động. Khi chuyển các projection được chọn sang W4A4, thời gian giảm còn **119 ms**. Giữ attention-output và feed-forward down projection của language backbone ở W8A8 đưa latency lên **120 ms**, còn số lượt thành công trên robot tăng từ **64/80 lên 74/80** so với W4A4 đồng nhất. Trong thử nghiệm này, thêm một mili giây đổi lấy mười lượt thành công. [FoldQuantVLA, mục VI và VIII](https://arxiv.org/html/2609.24433)
+
+{% include foldquant-video.html clip="overview" %}
 
 ## Phần nào của VLA chạy ở 4 bit?
 
@@ -36,6 +39,8 @@ W_fold z = W x
 Scale theo channel chuyển một phần độ lớn từ activation sang weight. Phép xoay Hadamard theo block trộn các channel đã scale. Hai thao tác này chọn hệ tọa độ thuận lợi hơn cho quantization. Đẳng thức vẫn đúng trong số học chính xác trước khi làm tròn.
 
 Điểm quan trọng nằm ở **activation dùng chung**. Nếu Q, K và V cùng đọc một tensor, cả ba projection phải gộp nghịch đảo của đúng phép biến đổi đã áp dụng cho tensor đó. Nếu runtime đổi sang phép biến đổi khác, hai phép biến đổi sẽ không triệt tiêu nhau ngay cả trước khi làm tròn. Mẫu calibration cho GPTQ cũng cần ở cùng hệ tọa độ với activation mà kernel sẽ nhận. [Consistent folding, mục III](https://arxiv.org/html/2609.24433#S3)
+
+{% include foldquant-fold.html %}
 
 ## Việc nào làm offline, việc nào chạy trên GPU?
 
@@ -59,6 +64,23 @@ Khi inference, prologue của TensorRT áp dụng phần biến đổi activatio
 | W4A4, giữ `o_proj` và `down_proj` ở W8A8 | 120 ms | 74/80 (92,5%) |
 
 Thử nghiệm thực tế gồm ba tác vụ trên SO-101 và một tác vụ trên ALOHA một tay, với 20 lượt cho mỗi tác vụ và cấu hình. Chi phí của selective INT8 tùy checkpoint. Trên Orin, π₀.₅ tăng **31 ms**, còn N1.7 tăng **1 ms**. [Hình 4 và Bảng V–VI](https://arxiv.org/html/2609.24433)
+
+{% include foldquant-results.html %}
+
+## Video chạy trên robot thật
+
+Hai clip SO-101 ghi lại cảnh 5 của tác vụ đặt khối xanh lên khối đỏ với hai cấu hình GR00T N1.7 trên Jetson AGX Orin. Mỗi clip minh họa một lượt đã chọn và phát nhanh 4×. Bảng phía trên tổng hợp kết quả của cả bốn tác vụ.
+
+<div class="fq-video-pair">
+  {% include foldquant-video.html clip="uniform" %}
+  {% include foldquant-video.html clip="selective" %}
+</div>
+
+Clip ALOHA cho thấy robot một tay đặt chuối vào nồi rồi đậy nắp với cấu hình giữ hai loại projection ở INT8.
+
+{% include foldquant-video.html clip="aloha" %}
+
+[Xem các clip và cấu hình còn lại trên project page](https://review-artifact-27f4.github.io/foldquantvla/#robot-demos)
 
 ## Nếu triển khai thêm một checkpoint
 
